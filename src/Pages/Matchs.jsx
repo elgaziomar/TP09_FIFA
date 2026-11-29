@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { deleteMatch } from "../Redux/Actions/matchActions";
 import FilterBar from "../Component/FilterBar";
-import MatchCard from "../Component/MatchCard";
+import MatchList from "../Component/MatchList";
 
 function Matchs() {
   const matchs = useSelector((state) => state.matchs);
@@ -40,7 +40,9 @@ function Matchs() {
   return (
     <div>
       <div className="page-header">
-        <h2>Liste des Matchs ({matchs.length})</h2>
+        <h2>
+          Matchs <span className="count">{matchs.length}</span>
+        </h2>
         <Link to="/addMatch" className="btn-add">
           + Ajouter
         </Link>
@@ -63,18 +65,14 @@ function Matchs() {
         </select>
       </FilterBar>
 
-      <div className="matches-grid">
-        {filteredMatchs.map((match) => (
-          <MatchCard
-            key={match.id}
-            match={match}
-            clubs={clubs}
-            leagues={leagues}
-            onDelete={(id) => dispatch(deleteMatch(id))}
-            showActions={true}
-          />
-        ))}
-      </div>
+      <MatchList
+        matchs={filteredMatchs}
+        clubs={clubs}
+        leagues={leagues}
+        onDelete={(id) => dispatch(deleteMatch(id))}
+        showActions={true}
+        emptyText="Aucun match ne correspond à votre recherche."
+      />
     </div>
   );
 }

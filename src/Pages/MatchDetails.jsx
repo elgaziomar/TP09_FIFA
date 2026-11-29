@@ -1,6 +1,7 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { deleteMatch } from "../Redux/Actions/matchActions";
+import Scoreboard from "../Component/Scoreboard";
 
 function MatchDetails() {
   const { id } = useParams();
@@ -18,7 +19,7 @@ function MatchDetails() {
 
   if (!match) {
     return (
-      <div>
+      <div className="empty-state">
         <h2>Match introuvable</h2>
         <Link to="/matchs" className="btn-detail">
           Retour aux matchs
@@ -44,12 +45,6 @@ function MatchDetails() {
     navigate("/matchs");
   };
 
-  const hasScore =
-    match.homeScore !== null &&
-    match.homeScore !== "" &&
-    match.awayScore !== null &&
-    match.awayScore !== "";
-
   const finished = match.status === "Terminé";
 
   let winner = "Pas encore joué";
@@ -74,7 +69,7 @@ function MatchDetails() {
   return (
     <div>
       <div className="page-header">
-        <h2>Détails du Match</h2>
+        <h2>Détails du match</h2>
         <div className="card-actions">
           <Link to="/matchs" className="btn-detail">
             Retour
@@ -82,134 +77,64 @@ function MatchDetails() {
           <Link to={`/matchs/${match.id}/edit`} className="btn-edit">
             Modifier
           </Link>
-          <button
-            className="btn-logout"
-            style={{ cursor: "pointer" }}
-            onClick={handleDelete}
-          >
+          <button type="button" className="btn-logout" onClick={handleDelete}>
             Supprimer
           </button>
         </div>
       </div>
 
-      <div className="detail-card">
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-around",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "20px",
-            padding: "20px 0",
-          }}
-        >
-          <div style={{ textAlign: "center" }}>
-            {homeClub && homeClub.logo && (
-              <img
-                src={homeClub.logo}
-                alt={homeClub.name}
-                className="club-logo-small detail-logo"
-              />
-            )}
-            <h3>
-              {homeClub ? (
-                <Link
-                  to={`/clubs/${homeClub.id}`}
-                  style={{ color: "inherit", textDecoration: "none" }}
-                >
-                  {homeClub.name}
+      <Scoreboard
+        match={match}
+        homeClub={homeClub}
+        awayClub={awayClub}
+        league={league}
+      />
+
+      <div className="panel">
+        <dl className="facts">
+          <div>
+            <dt>Championnat</dt>
+            <dd>
+              {league ? (
+                <Link to={`/leagues/${league.id}`} className="btn-detail">
+                  {league.name}
                 </Link>
               ) : (
-                match.homeClubId
+                match.leagueId
               )}
-            </h3>
-            <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>
-              Domicile
-            </span>
+            </dd>
           </div>
-
-          <div
-            className="match-score"
-            style={{ fontSize: "1.8rem", fontWeight: "800" }}
-          >
-            {finished && hasScore
-              ? `${match.homeScore} - ${match.awayScore}`
-              : "0 - 0"}
+          <div>
+            <dt>Pays</dt>
+            <dd>{league ? league.country : "-"}</dd>
           </div>
-
-          <div style={{ textAlign: "center" }}>
-            {awayClub && awayClub.logo && (
-              <img
-                src={awayClub.logo}
-                alt={awayClub.name}
-                className="club-logo-small detail-logo"
-              />
-            )}
-            <h3>
-              {awayClub ? (
-                <Link
-                  to={`/clubs/${awayClub.id}`}
-                  style={{ color: "inherit", textDecoration: "none" }}
-                >
-                  {awayClub.name}
-                </Link>
-              ) : (
-                match.awayClubId
-              )}
-            </h3>
-            <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>
-              Extérieur
-            </span>
+          <div>
+            <dt>Date</dt>
+            <dd>
+              {match.date} {match.time}
+            </dd>
           </div>
-        </div>
-
-        <div
-          style={{
-            borderTop: "1px solid rgba(255,255,255,0.1)",
-            paddingTop: "16px",
-          }}
-        >
-          <p>
-            <strong>Championnat :</strong>{" "}
-            {league ? (
-              <Link to={`/leagues/${league.id}`} className="btn-detail">
-                {league.name}
-              </Link>
-            ) : (
-              match.leagueId
-            )}
-          </p>
-          <p>
-            <strong>Gagnant :</strong> {winner}
-          </p>
-          <p>
-            <strong>Pays :</strong> {league ? league.country : "-"}
-          </p>
-          <p>
-            <strong>Date :</strong> {match.date} {match.time}
-          </p>
-          <p>
-            <strong>Durée :</strong> {finished ? match.duration : 0} min
-          </p>
-          <p>
-            <strong>Buteurs domicile :</strong> {getScorers(match.homeScorers)}
-          </p>
-          <p>
-            <strong>Buteurs extérieur :</strong> {getScorers(match.awayScorers)}
-          </p>
-          <p>
-            <strong>Statut :</strong>{" "}
-            <span
-              className={
-                match.status === "Terminé"
-                  ? "badge badge-green"
-                  : "badge badge-gold"
-              }
-            >
-              {match.status}
-            </span>
-          </p>
-        </div>
+          <div>
+            <dt>Stade</dt>
+            <dd>{match.stadium || "-"}</dd>
+          </div>
+          <div>
+            <dt>Gagnant</dt>
+            <dd>{winner}</dd>
+          </div>
+          <div>
+            <dt>Durée</dt>
+            <dd>{finished ? match.duration : 0} min</dd>
+          </div>
+          <div>
+            <dt>Buteurs domicile</dt>
+            <dd>{getScorers(match.homeScorers)}</dd>
+          </div>
+          <div>
+            <dt>Buteurs extérieur</dt>
+            <dd>{getScorers(match.awayScorers)}</dd>
+          </div>
+        </dl>
       </div>
     </div>
   );

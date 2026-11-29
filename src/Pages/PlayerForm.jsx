@@ -136,7 +136,7 @@ function PlayerForm() {
           onChange={(e) => setPhoto(e.target.value)}
         />
 
-        <button type="submit" className="btn-add" style={{ width: "100%" }}>
+        <button type="submit" className="btn-add">
           {existingPlayer ? "Modifier" : "Ajouter"}
         </button>
       </form>

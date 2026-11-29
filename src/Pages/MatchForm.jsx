@@ -108,7 +108,7 @@ function MatchFields({ match }) {
         </select>
       </label>
       <label>
-        Club à domicile 
+        Club à domicile
         <select
           name="homeClubId"
           value={form.homeClubId}

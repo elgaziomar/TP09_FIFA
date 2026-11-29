@@ -2,7 +2,9 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { deleteLeague } from "../Redux/Actions/leagueActions";
 import StatCard from "../Component/StatCard";
-import MatchCard from "../Component/MatchCard";
+import MatchList from "../Component/MatchList";
+import ClubCard from "../Component/ClubCard";
+import Icon from "../Component/Icons";
 
 function LeagueDetails() {
   const { id } = useParams();
@@ -19,7 +21,7 @@ function LeagueDetails() {
 
   if (!league) {
     return (
-      <div>
+      <div className="empty-state">
         <h2>Championnat introuvable</h2>
         <Link to="/leagues" className="btn-detail">
           Retour aux championnats
@@ -48,108 +50,78 @@ function LeagueDetails() {
     navigate("/leagues");
   };
 
+  const countryName =
+    typeof league.country === "object" && league.country !== null
+      ? league.country.name
+      : league.country;
+
   return (
     <div>
-      <div className="page-header">
-        <div>
+      <div className="hero">
+        <span className="hero-icon">
+          <Icon name="trophy" />
+        </span>
+        <div className="hero-body">
           <h2>{league.name}</h2>
-          <p>
-            Pays :{" "}
-            {typeof league.country === "object" && league.country !== null
-              ? league.country.name
-              : league.country}{" "}
-            • Saison : {getSeasonLabel(league.season)} • Année : {league.year}
-          </p>
-        </div>
-
-        <div className="card-actions">
-          <Link to="/leagues" className="btn-detail">
-            Retour
-          </Link>
-          <button
-            className="btn-logout"
-            style={{ cursor: "pointer" }}
-            onClick={handleDelete}
-          >
-            Supprimer
-          </button>
+          <div className="pill-row">
+            {countryName && <span className="pill">{countryName}</span>}
+            <span className="pill">Saison {getSeasonLabel(league.season)}</span>
+            {league.year && <span className="pill">{league.year}</span>}
+          </div>
+          <div className="hero-actions">
+            <Link to="/leagues" className="btn-detail">
+              Retour
+            </Link>
+            <button type="button" className="btn-logout" onClick={handleDelete}>
+              Supprimer
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="stats-grid">
         <StatCard
           title="Clubs participants"
-          value={`${leagueClubs.length} clubs`}
+          value={leagueClubs.length}
           linkTo="/clubs"
         />
         <StatCard
           title="Matchs du championnat"
-          value={`${leagueMatchs.length} matchs`}
+          value={leagueMatchs.length}
           linkTo="/matchs"
         />
       </div>
 
-      <div style={{ marginTop: "24px" }}>
-        <h3 className="section-title">
-          Clubs de {league.name} ({leagueClubs.length})
-        </h3>
+      <section className="section">
+        <div className="section-head">
+          <h3 className="section-title">
+            Clubs <span className="count">{leagueClubs.length}</span>
+          </h3>
+        </div>
         {leagueClubs.length === 0 ? (
           <p className="empty">Aucun club dans ce championnat.</p>
         ) : (
           <div className="cards-grid">
             {leagueClubs.map((club) => (
-              <div
-                key={club.id}
-                className="club-card"
-                style={{ "--club-color": club.color }}
-              >
-                {club.logo && (
-                  <div
-                    className="club-card-bg"
-                    style={{ backgroundImage: `url(${club.logo})` }}
-                  />
-                )}
-                <div className="club-header">
-                  {club.logo && (
-                    <img
-                      src={club.logo}
-                      alt={club.name}
-                      className="club-logo-small"
-                    />
-                  )}
-                  <h3>{club.name}</h3>
-                </div>
-                <p>Ville : {club.city}</p>
-                <div className="card-actions">
-                  <Link to={`/clubs/${club.id}`} className="btn-detail">
-                    Détails
-                  </Link>
-                </div>
-              </div>
+              <ClubCard key={club.id} club={club} />
             ))}
           </div>
         )}
-      </div>
+      </section>
 
-      <div style={{ marginTop: "24px" }}>
-        <h3 className="section-title">
-          Matchs de {league.name} ({leagueMatchs.length})
-        </h3>
-        {leagueMatchs.length === 0 ? (
-          <p className="empty">Aucun match dans ce championnat.</p>
-        ) : (
-          <div className="matches-grid">
-            {leagueMatchs.map((match) => (
-              <MatchCard
-                key={match.id}
-                match={match}
-                clubs={clubs}
-                leagues={leagues}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      <section className="section">
+        <div className="section-head">
+          <h3 className="section-title">
+            Matchs <span className="count">{leagueMatchs.length}</span>
+          </h3>
+        </div>
+        <MatchList
+          matchs={leagueMatchs}
+          clubs={clubs}
+          leagues={leagues}
+          emptyText="Aucun match dans ce championnat."
+        />
+      </section>
     </div>
   );
 }

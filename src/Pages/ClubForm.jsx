@@ -110,7 +110,7 @@ function ClubForm() {
           onChange={(e) => setLogo(e.target.value)}
         />
 
-        <button type="submit" className="btn-add" style={{ width: "100%" }}>
+        <button type="submit" className="btn-add">
           {existingClub ? "Modifier" : "Ajouter"}
         </button>
       </form>

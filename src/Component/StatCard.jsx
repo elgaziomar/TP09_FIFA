@@ -1,16 +1,25 @@
 import { Link } from "react-router-dom";
+import Icon from "./Icons";
 
 function StatCard({ title, value, linkTo, linkText }) {
-  return (
-    <div className="stat-card">
+  const content = (
+    <>
       <h3>{title}</h3>
       <p className="stat-value">{value}</p>
       {linkTo && (
-        <Link to={linkTo} className="btn-detail">
-          {linkText || "Voir plus"}
-        </Link>
+        <>
+          <Icon name="arrow" className="stat-arrow" />
+          <span className="sr-only">{linkText || "Voir plus"}</span>
+        </>
       )}
-    </div>
+    </>
+  );
+  return linkTo ? (
+    <Link to={linkTo} className="stat-card">
+      {content}
+    </Link>
+  ) : (
+    <div className="stat-card">{content}</div>
   );
 }
 

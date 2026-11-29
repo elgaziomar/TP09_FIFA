@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../Redux/Actions/authActions";
+import Icon from "../Component/Icons";
 
 function Register() {
   const [form, setForm] = useState({
@@ -40,7 +41,17 @@ function Register() {
   ];
   return (
     <form onSubmit={handleSubmit} className="form-card">
-      <h2>⚽ Créer un compte</h2>
+      <div className="auth-brand">
+        <span className="brand">
+          <span className="brand-mark">
+            <Icon name="ball" />
+          </span>
+          <span>
+            FIFA <b>26</b>
+          </span>
+        </span>
+      </div>
+      <h2>Créer un compte</h2>
 
       {error && <p className="form-error">{error}</p>}
 
@@ -50,6 +61,7 @@ function Register() {
           name={field.name}
           type={field.type}
           placeholder={field.label}
+          aria-label={field.label}
           value={form[field.name]}
           onChange={handleChange}
           required

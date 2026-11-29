@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { deleteClub } from "../Redux/Actions/clubActions";
 import FilterBar from "../Component/FilterBar";
+import ClubCard from "../Component/ClubCard";
 
 function Clubs() {
   const clubs = useSelector((state) => state.clubs);
@@ -45,7 +46,9 @@ function Clubs() {
   return (
     <div>
       <div className="page-header">
-        <h2>Liste des Clubs ({clubs.length})</h2>
+        <h2>
+          Clubs <span className="count">{clubs.length}</span>
+        </h2>
         <Link to="/addclub" className="btn-add">
           + Ajouter
         </Link>
@@ -88,49 +91,14 @@ function Clubs() {
           const playersCount = getPlayersCount(club.id);
 
           return (
-            <div
+            <ClubCard
               key={club.id}
-              className="club-card"
-              style={{ "--club-color": club.color }}
-            >
-              {club.logo && (
-                <div
-                  className="club-card-bg"
-                  style={{ backgroundImage: `url(${club.logo})` }}
-                />
-              )}
-              <div className="club-header">
-                {club.logo && (
-                  <img
-                    src={club.logo}
-                    alt={club.name}
-                    className="club-logo-small"
-                  />
-                )}
-                <h3>{club.name}</h3>
-              </div>
-              <p>Ville : {club.city}</p>
-              <p>Championnat : {league ? league.name : club.leagueId}</p>
-              <p>Joueurs : {playersCount}</p>
-
-              <div className="card-actions">
-                <Link to={`/clubs/${club.id}`} className="btn-detail">
-                  Détails
-                </Link>
-
-                <Link to={`/clubs/${club.id}/edit`} className="btn-edit">
-                  Modifier
-                </Link>
-
-                <button
-                  className="btn-logout"
-                  style={{ cursor: "pointer" }}
-                  onClick={() => dispatch(deleteClub(club.id))}
-                >
-                  Supprimer
-                </button>
-              </div>
-            </div>
+              club={club}
+              league={league}
+              playersCount={playersCount}
+              showActions={true}
+              onDelete={(id) => dispatch(deleteClub(id))}
+            />
           );
         })}
       </div>

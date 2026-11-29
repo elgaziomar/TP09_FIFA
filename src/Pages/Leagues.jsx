@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { deleteLeague } from "../Redux/Actions/leagueActions";
 import FilterBar from "../Component/FilterBar";
+import Icon from "../Component/Icons";
 
 function Leagues() {
   const leagues = useSelector((state) => state.leagues);
@@ -36,7 +37,9 @@ function Leagues() {
   return (
     <div>
       <div className="page-header">
-        <h2>Liste des Championnats ({leagues.length})</h2>
+        <h2>
+          Championnats <span className="count">{leagues.length}</span>
+        </h2>
         <Link to="/addLeague" className="btn-add">
           + Ajouter
         </Link>
@@ -53,22 +56,29 @@ function Leagues() {
       <div className="cards-grid">
         {filteredLeagues.map((league) => (
           <div key={league.id} className="league-card">
-            <h3>{league.name}</h3>
-            <p>Pays : {league.country}</p>
-            <p>Saison : {getSeasonLabel(league.season)}</p>
+            <div className="league-top">
+              <span className="league-glyph">
+                <Icon name="trophy" />
+              </span>
+              <h3>
+                <Link to={`/leagues/${league.id}`} className="stretched">
+                  {league.name}
+                </Link>
+              </h3>
+            </div>
+            <div className="card-meta">
+              <span>{league.country}</span>
+              <span>Saison {getSeasonLabel(league.season)}</span>
+            </div>
 
             <div className="card-actions">
-              <Link to={`/leagues/${league.id}`} className="btn-detail">
-                Détails
-              </Link>
-
               <Link to={`/leagues/${league.id}/edit`} className="btn-edit">
                 Modifier
               </Link>
 
               <button
+                type="button"
                 className="btn-logout"
-                style={{ cursor: "pointer" }}
                 onClick={() => dispatch(deleteLeague(league.id))}
               >
                 Supprimer

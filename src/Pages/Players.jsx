@@ -38,7 +38,9 @@ function Players() {
   return (
     <div>
       <div className="page-header">
-        <h2>Liste des Joueurs ({players.length})</h2>
+        <h2>
+          Joueurs <span className="count">{players.length}</span>
+        </h2>
         <Link to="/addplayer" className="btn-add">
           + Ajouter
         </Link>

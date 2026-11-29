@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 import { loginUser } from "../Redux/Actions/authActions";
+import Icon from "../Component/Icons";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -26,15 +27,27 @@ function Login() {
     <form
       onSubmit={handleSubmit}
       className="form-card"
-      style={{ marginTop: "60px" }}
+      style={{ marginTop: "8vh" }}
     >
-      <h2>⚽ Connexion</h2>
+      <div className="auth-brand">
+        <span className="brand">
+          <span className="brand-mark">
+            <Icon name="ball" />
+          </span>
+          <span>
+            FIFA <b>26</b>
+          </span>
+        </span>
+      </div>
+      <h2>Connexion</h2>
 
       {error && <p className="form-error">{error}</p>}
 
       <input
         type="text"
         placeholder="Nom utilisateur"
+        aria-label="Nom utilisateur"
+        autoComplete="username"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
         required
@@ -43,6 +56,8 @@ function Login() {
       <input
         type="password"
         placeholder="Mot de passe"
+        aria-label="Mot de passe"
+        autoComplete="current-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         required

@@ -94,7 +94,7 @@ function LeagueForm() {
           required
         />
 
-        <button type="submit" className="btn-add" style={{ width: "100%" }}>
+        <button type="submit" className="btn-add">
           {existingLeague ? "Modifier" : "Ajouter"}
         </button>
       </form>

@@ -3,7 +3,8 @@ import { useSelector, useDispatch } from "react-redux";
 import { deleteClub } from "../Redux/Actions/clubActions";
 import StatCard from "../Component/StatCard";
 import PlayerCard from "../Component/PlayerCard";
-import MatchCard from "../Component/MatchCard";
+import MatchList from "../Component/MatchList";
+import Crest from "../Component/Crest";
 
 function ClubDetails() {
   const { id } = useParams();
@@ -21,7 +22,7 @@ function ClubDetails() {
 
   if (!club) {
     return (
-      <div>
+      <div className="empty-state">
         <h2>Club introuvable</h2>
         <Link to="/clubs" className="btn-detail">
           Retour aux clubs
@@ -61,57 +62,48 @@ function ClubDetails() {
 
   return (
     <div>
-      <div className="page-header">
-        <div className="page-header">
-          {club.logo && (
-            <img
-              src={club.logo}
-              alt={club.name}
-              className="club-logo-small detail-logo"
-            />
-          )}
-          <div>
-            <h2>
-              {club.name} ({club.abbreviation})
-            </h2>
-            <p>
-              Pays : {club.country} • Ville : {club.city} • Championnat :{" "}
-              {league ? league.name : club.leagueId}
-            </p>
+      <div className="hero" style={{ "--hero-color": club.color }}>
+        <Crest club={club} />
+        <div className="hero-body">
+          <h2>{club.name}</h2>
+          <div className="pill-row">
+            {club.abbreviation && (
+              <span className="pill">{club.abbreviation}</span>
+            )}
+            {club.city && <span className="pill">{club.city}</span>}
+            {club.country && <span className="pill">{club.country}</span>}
+            <span className="pill">{league ? league.name : club.leagueId}</span>
           </div>
-        </div>
-
-        <div className="card-actions">
-          <Link to="/clubs" className="btn-detail">
-            Retour
-          </Link>
-          <Link to={`/clubs/${club.id}/edit`} className="btn-edit">
-            Modifier
-          </Link>
-          <button
-            className="btn-logout"
-            style={{ cursor: "pointer" }}
-            onClick={handleDelete}
-          >
-            Supprimer
-          </button>
+          <div className="hero-actions">
+            <Link to="/clubs" className="btn-detail">
+              Retour
+            </Link>
+            <Link to={`/clubs/${club.id}/edit`} className="btn-edit">
+              Modifier
+            </Link>
+            <button type="button" className="btn-logout" onClick={handleDelete}>
+              Supprimer
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="stats-grid">
         <StatCard
-          title="Joueurs du club"
-          value={`${clubPlayers.length} joueurs`}
+          title="Joueurs"
+          value={clubPlayers.length}
           linkTo="/players"
         />
         <StatCard title="Matchs joués" value={playedMatchs.length} />
         <StatCard title="Matchs gagnés" value={wonMatchs.length} />
       </div>
 
-      <div style={{ marginTop: "24px" }}>
-        <h3 className="section-title">
-          Joueurs de {club.name} ({clubPlayers.length})
-        </h3>
+      <section className="section">
+        <div className="section-head">
+          <h3 className="section-title">
+            Effectif <span className="count">{clubPlayers.length}</span>
+          </h3>
+        </div>
         {clubPlayers.length === 0 ? (
           <p className="empty">Aucun joueur dans ce club.</p>
         ) : (
@@ -126,27 +118,21 @@ function ClubDetails() {
             ))}
           </div>
         )}
-      </div>
+      </section>
 
-      <div style={{ marginTop: "24px" }}>
-        <h3 className="section-title">
-          Matchs de {club.name} ({clubMatchs.length})
-        </h3>
-        {clubMatchs.length === 0 ? (
-          <p className="empty">Aucun match pour ce club.</p>
-        ) : (
-          <div className="matches-grid">
-            {clubMatchs.map((match) => (
-              <MatchCard
-                key={match.id}
-                match={match}
-                clubs={clubs}
-                leagues={leagues}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      <section className="section">
+        <div className="section-head">
+          <h3 className="section-title">
+            Matchs <span className="count">{clubMatchs.length}</span>
+          </h3>
+        </div>
+        <MatchList
+          matchs={clubMatchs}
+          clubs={clubs}
+          leagues={leagues}
+          emptyText="Aucun match pour ce club."
+        />
+      </section>
     </div>
   );
 }
