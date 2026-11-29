@@ -1,5 +1,5 @@
+import "./App.css";
 import { BrowserRouter,Route,Routes } from "react-router-dom"
-import Logout from "./Pages/Logout"
 import Navbar from "./Component/Navbar"
 import About from "./Pages/About"
 import Clubs from "./Pages/Clubs"
@@ -9,6 +9,7 @@ import Login from "./Pages/Login"
 import Matchs from "./Pages/Matchs"
 import Players from "./Pages/Players"
 import Register from "./Pages/Register"
+
 function App(){
     return(
       <BrowserRouter>
@@ -18,7 +19,6 @@ function App(){
           <Route path="/about" element={<About/>}/>
           <Route path="/login" element={<Login/>}/>
           <Route path="/register" element={<Register/>}/>
-          <Route path="/logout" element={<Logout/>}/>
           <Route path="/leagues" element={<Leagues/>}/>
           <Route path="/clubs" element={<Clubs/>}/>
           <Route path="/matchs" element={<Matchs/>}/>

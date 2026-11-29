@@ -6,7 +6,7 @@ export const fetchLeagues=()=>{
              .then((response)=>{
                 dispatch({
                     type:"SET_LEAGUE",
-                    payload:response.data,
+                    payload:response.data.leagues,
                 })
              })
              .catch((error)=>{
