@@ -2,6 +2,8 @@ import { useEffect } from "react"
 import { useSelector,useDispatch } from "react-redux"
 import { Link } from "react-router-dom"
 import { fetchLeagues } from "../Redux/Actions/leagueActions"
+import StatCard from "../Component/StatCard"
+import MatchCard from "../Component/MatchCard"
 function Home(){
     const dispatch=useDispatch()
     const matchs=useSelector((state)=>state.matchs)
@@ -13,6 +15,7 @@ function Home(){
             dispatch(fetchLeagues())
         }
     },[dispatch,leagues.length])
+    const upcomingMatch=matchs.filter((m)=>m.status==="À venir")
    return (
     <div>
       <div style={{ textAlign: "center", marginBottom: "28px" }}>
@@ -25,45 +28,26 @@ function Home(){
       </div>
 
       <div className="stats-grid">
-        <div className="stat-card">
-          <h3 style={{ marginTop: 0, color: "#94a3b8", fontSize: "1rem" }}>Championnats</h3>
-          <p style={{ fontSize: "1.4rem", fontWeight: "800", color: "#00e676", margin: "12px 0" }}>
-            {Array.isArray(leagues) ? leagues.length : 0} Championnats
-          </p>
-          <Link to="./leagues" className="btn-detail" style={{ display: "inline-block" }}>
-            Voir plus
-          </Link>
-        </div>
+        <StatCard title="Championnats" value={leagues.length} linkTo="/leagues" />
+        <StatCard title="Clubs" value={clubs.length} linkTo="/clubs" />
+        <StatCard title="Matchs à venir" value={upcomingMatch.length} linkTo="/matchs" />
+        <StatCard title="Joueurs" value={players.length} linkTo="/players" />
 
         <div className="stat-card">
-          <h3 style={{ marginTop: 0, color: "#94a3b8", fontSize: "1rem" }}>Clubs</h3>
-          <p style={{ fontSize: "1.4rem", fontWeight: "800", color: "#00e676", margin: "12px 0" }}>
-            {clubs.length} clubs
-          </p>
-          <Link to="./clubs" className="btn-detail" style={{ display: "inline-block" }}>
-            Voir plus
-          </Link>
+          <h3 style={{ marginTop: 0, color: "#94a3b8", fontSize: "1rem" }}>Les 5 prochains matchs</h3>
+          {upcomingMatch.slice(0, 5).map((match) => (
+  <MatchCard
+    key={match.id}
+    match={match}
+    clubs={clubs}
+    leagues={leagues}
+  />
+))}
         </div>
 
-        <div className="stat-card">
-          <h3 style={{ marginTop: 0, color: "#94a3b8", fontSize: "1rem" }}>Joueurs</h3>
-          <p style={{ fontSize: "1.4rem", fontWeight: "800", color: "#fbbf24", margin: "12px 0" }}>
-            {players.length} joueurs
-          </p>
-          <Link to="./players" className="btn-detail" style={{ display: "inline-block" }}>
-            Voir plus
-          </Link>
-        </div>
 
-        <div className="stat-card">
-          <h3 style={{ marginTop: 0, color: "#94a3b8", fontSize: "1rem" }}>Matchs</h3>
-          <p style={{ fontSize: "1.4rem", fontWeight: "800", color: "#00e676", margin: "12px 0" }}>
-            {matchs.length} matchs
-          </p>
-          <Link to="./matchs" className="btn-detail" style={{ display: "inline-block" }}>
-            Voir plus
-          </Link>
-        </div>
+
+
       </div>
     </div>
   );

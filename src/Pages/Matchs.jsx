@@ -1,55 +1,87 @@
-import { useState,useEffect} from "react"
-import { useSelector,useDispatch } from "react-redux"
-import { addMatch,updateMatch,deleteMatch } from "../Redux/Actions/matchActions"
-import { fetchLeagues } from "../Redux/Actions/leagueActions"
-function Matchs(){
-    const [leagueId,setLeagueId]=useState("")
-    const [homeClubId,setHomeClubId]=useState("")
-    const [awayClubId,setAwayClubId]=useState("")
-    const [date,setDate]=useState("")
-    const [homeScore,setHomeScore]=useState("")
-    const [awayScore,setAwayScore]=useState("")
-    const [status,setStatus]=useState("À venir")
-    const [editId,setEditId]=useState(null)
-    const dispatch=useDispatch()
-    const matchs=useSelector((state)=>state.matchs)
-    const clubs=useSelector((state)=>state.clubs)
-    const leagues=useSelector((state)=>state.leagues)
+import { useState} from "react";
+import { useSelector, useDispatch } from "react-redux";
+import {  addMatch, updateMatch, deleteMatch } from "../Redux/Actions/matchActions";
+import FilterBar from "../Component/FilterBar";
+import MatchCard from "../Component/MatchCard";
 
-    useEffect(()=>{
-        if(leagues.length===0){
-            dispatch(fetchLeagues())
-        }
-    },[dispatch,leagues.length])
-   
-    const handleSubmit=(e)=>{
-        e.preventDefault()
-        const matchdata={id:editId ? editId : Date.now(),leagueId,homeClubId,awayClubId,date,
-            homeScore : homeScore ===""? null : Number(homeScore),
-            awayScore : awayScore ===""? null : Number(awayScore),status}
+function Matchs() {
+  const matchs = useSelector((state) => state.matchs);
+  const clubs = useSelector((state) => state.clubs);
+  const leagues = useSelector((state) => state.leagues);
+  const dispatch = useDispatch();
 
-        if (editId){
-            dispatch(updateMatch(matchdata))
-            setEditId(null)
-        }else{
-            dispatch(addMatch(matchdata))
-        }
-        setLeagueId("")
-        setHomeClubId("")
-        setAwayScore("")
-        setDate("")
-        setHomeScore("")
-        setAwayScore("")
-        setStatus("À venir")
+  const [editId, setEditId] = useState(null);
+  const [leagueId, setLeagueId] = useState("");
+  const [homeClubId, setHomeClubId] = useState("");
+  const [awayClubId, setAwayClubId] = useState("");
+  const [date, setDate] = useState("");
+  const [homeScore, setHomeScore] = useState("");
+  const [awayScore, setAwayScore] = useState("");
+  const [status, setStatus] = useState("À venir");
+
+  const [search, setSearch] = useState("");
+  const [order, setOrder] = useState("asc");
+  const [selectedStatus, setSelectedStatus] = useState("");
+
+  
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const matchData = {
+      leagueId,
+      homeClubId,
+      awayClubId,
+      date,
+      homeScore: homeScore === "" ? null : Number(homeScore),
+      awayScore: awayScore === "" ? null : Number(awayScore),
+      status,
+    };
+
+    if (editId) {
+      dispatch(updateMatch({ id: editId, ...matchData }));
+      setEditId(null);
+    } else {
+      dispatch(addMatch({ id: Date.now(), ...matchData }));
     }
-    return (
+
+    setLeagueId("");
+    setHomeClubId("");
+    setAwayClubId("");
+    setDate("");
+    setHomeScore("");
+    setAwayScore("");
+    setStatus("À venir");
+  };
+
+  const filteredMatchs = Array.isArray(matchs)
+    ? matchs
+        .filter((m) => {
+          const home = Array.isArray(clubs)
+            ? clubs.find((c) => String(c.id) === String(m.homeClubId))
+            : null;
+          const away = Array.isArray(clubs)
+            ? clubs.find((c) => String(c.id) === String(m.awayClubId))
+            : null;
+          const matchName = `${home ? home.name : ""} ${away ? away.name : ""}`.toLowerCase();
+          const byName = matchName.includes(search.toLowerCase());
+          const byStatus = selectedStatus ? m.status === selectedStatus : true;
+          return byName && byStatus;
+        })
+        .sort((a, b) =>
+          order === "asc"
+            ? String(a.date).localeCompare(String(b.date))
+            : String(b.date).localeCompare(String(a.date))
+        )
+    : [];
+
+  return (
     <div>
       <div className="page-header">
-        <h2>Liste des Matchs</h2>
+        <h2>Liste des Matchs ({filteredMatchs.length})</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="form-card">
-        <select value={leagueId} onChange={(e) => setLeagueId(e.target.value)}>
+        <select value={leagueId} onChange={(e) => setLeagueId(e.target.value)} required>
           <option value="">Choisir un championnat</option>
           {Array.isArray(leagues) &&
             leagues.map((l) => (
@@ -59,7 +91,7 @@ function Matchs(){
             ))}
         </select>
 
-        <select value={homeClubId} onChange={(e) => setHomeClubId(e.target.value)}>
+        <select value={homeClubId} onChange={(e) => setHomeClubId(e.target.value)} required>
           <option value="">Club Domicile</option>
           {Array.isArray(clubs) &&
             clubs.map((c) => (
@@ -69,7 +101,7 @@ function Matchs(){
             ))}
         </select>
 
-        <select value={awayClubId} onChange={(e) => setAwayClubId(e.target.value)}>
+        <select value={awayClubId} onChange={(e) => setAwayClubId(e.target.value)} required>
           <option value="">Club Extérieur</option>
           {Array.isArray(clubs) &&
             clubs.map((c) => (
@@ -79,11 +111,7 @@ function Matchs(){
             ))}
         </select>
 
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
 
         <input
           type="number"
@@ -109,96 +137,34 @@ function Matchs(){
         </button>
       </form>
 
+      <FilterBar
+        search={search}
+        setSearch={setSearch}
+        order={order}
+        setOrder={setOrder}
+        placeholder="Rechercher un match..."
+      >
+        <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)}>
+          <option value="">Tous les statuts</option>
+          <option value="À venir">À venir</option>
+          <option value="Terminé">Terminé</option>
+        </select>
+      </FilterBar>
+
       <div>
-        {matchs.map((match) => {
-          const homeClub = clubs.find(
-            (c) => String(c.id) === String(match.homeClubId)
-          );
-          const awayClub = clubs.find(
-            (c) => String(c.id) === String(match.awayClubId)
-          );
-          const League = Array.isArray(leagues)
-            ? leagues.find((l) => String(l.id) === String(match.leagueId))
-            : null;
-
-          return (
-            <div
-              key={match.id}
-              className="match-card"
-              style={{ flexWrap: "wrap", gap: "16px" }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-                <div className="match-team">
-                  {homeClub && homeClub.logo && (
-                    <img src={homeClub.logo} alt={homeClub.name} />
-                  )}
-                  <span>{homeClub ? homeClub.name : match.homeClubId}</span>
-                </div>
-
-                <div className="match-score">
-                  {match.homeScore !== null && match.awayScore !== null
-                    ? `${match.homeScore}-${match.awayScore}`
-                    : "Non"}
-                </div>
-
-                <div className="match-team">
-                  {awayClub && awayClub.logo && (
-                    <img src={awayClub.logo} alt={awayClub.name} />
-                  )}
-                  <span>{awayClub ? awayClub.name : match.awayClubId}</span>
-                </div>
-              </div>
-
-              <div style={{ color: "#94a3b8", fontSize: "0.9rem" }}>
-                <p style={{ margin: "2px 0" }}>
-                  Championnat :{" "}
-                  <strong style={{ color: "#f8fafc" }}>
-                    {League ? League.name : match.leagueId}
-                  </strong>
-                </p>
-                <p style={{ margin: "2px 0" }}>Date : {match.date}</p>
-                <span
-                  className={
-                    match.status === "Terminé"
-                      ? "badge badge-green"
-                      : "badge badge-gold"
-                  }
-                >
-                  {match.status}
-                </span>
-              </div>
-
-              <div className="card-actions" style={{ marginTop: 0 }}>
-                <button
-                  className="btn-edit"
-                  style={{ border: "none", cursor: "pointer" }}
-                  onClick={() => {
-                    setEditId(match.id);
-                    setLeagueId(match.leagueId);
-                    setHomeClubId(match.homeClubId);
-                    setAwayClubId(match.awayClubId);
-                    setDate(match.date);
-                    setHomeScore(match.homeScore);
-                    setAwayScore(match.awayScore);
-                    setStatus(match.status);
-                  }}
-                >
-                  Modifier
-                </button>
-
-                <button
-                  className="btn-logout"
-                  style={{ cursor: "pointer" }}
-                  onClick={() => dispatch(deleteMatch(match.id))}
-                >
-                  Supprimer
-                </button>
-              </div>
-            </div>
-          );
-        })}
+        {filteredMatchs.map((match) => (
+          <MatchCard
+            key={match.id}
+            match={match}
+            clubs={clubs}
+            leagues={leagues}
+            onDelete={(id) => dispatch(deleteMatch(id))}
+            showActions={true}
+          />
+        ))}
       </div>
     </div>
   );
 }
-export default Matchs
+
+export default Matchs;

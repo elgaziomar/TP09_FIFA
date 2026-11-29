@@ -1,63 +1,61 @@
-import { useState } from "react"
-import { useSelector,useDispatch } from "react-redux"
-import { addPlayer,updatePlayer,deletePlayer } from "../Redux/Actions/playerActions"
-function Player(){
-    const [name,setName]=useState("")
-    const [position,setPosition]=useState("")
-    const [age,setAge]=useState("")
-    const [clubId,setClubId]=useState("")
-    const [editId,setEditId]=useState(null)
-    const dispatch=useDispatch()
-    const players=useSelector((state)=>state.players)
-    const clubs=useSelector((state)=>state.clubs)
-   
-    const handleSubmit=(e)=>{
-        e.preventDefault()
-        if (editId){
-            dispatch(updatePlayer({id:editId,name,position,age,clubId}))
-            setEditId(null)
-        }else{
-            dispatch(addPlayer({id:Date.now(),name,position,age,clubId}))
-        }
-        setName("")
-        setPosition("")
-        setAge("")
-        setClubId("")
-    }
-    return (
+import { useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { Link } from "react-router-dom";
+import { deletePlayer } from "../Redux/Actions/playerActions";
+import FilterBar from "../Component/FilterBar";
+import PlayerCard from "../Component/PlayerCard";
+
+function Players() {
+  const players = useSelector((state) => state.players);
+  const clubs = useSelector((state) => state.clubs);
+  const dispatch = useDispatch();
+
+  const [search, setSearch] = useState("");
+  const [order, setOrder] = useState("asc");
+  const [selectedClub, setSelectedClub] = useState("");
+  const [selectedPosition, setSelectedPosition] = useState("");
+
+  const filteredPlayers = Array.isArray(players)
+    ? players
+        .filter((p) => {
+          const byName =
+            p.name && p.name.toLowerCase().includes(search.toLowerCase());
+          const byClub = selectedClub
+            ? String(p.clubId) === String(selectedClub)
+            : true;
+          const byPos = selectedPosition
+            ? p.position === selectedPosition
+            : true;
+          return byName && byClub && byPos;
+        })
+        .sort((a, b) =>
+          order === "asc"
+            ? a.name.localeCompare(b.name)
+            : b.name.localeCompare(a.name)
+        )
+    : [];
+
+  return (
     <div>
       <div className="page-header">
-        <h2>Liste des Joueurs ({players.length})</h2>
+        <h2>Liste des Joueurs ({filteredPlayers.length})</h2>
+        <Link to="/players/new" className="btn-add">
+          + Ajouter
+        </Link>
       </div>
 
-      <form onSubmit={handleSubmit} className="form-card">
-        <h3 style={{ marginTop: 0, marginBottom: "16px" }}>
-          {editId ? "Modifier un Joueur" : "Ajouter un Joueur"}
-        </h3>
-
-        <input
-          type="text"
-          placeholder="Nom du Joueur"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-
-        <input
-          type="text"
-          placeholder="Poste (Attaquant, Milieu...)"
-          value={position}
-          onChange={(e) => setPosition(e.target.value)}
-        />
-
-        <input
-          type="number"
-          placeholder="Âge"
-          value={age}
-          onChange={(e) => setAge(e.target.value)}
-        />
-
-        <select value={clubId} onChange={(e) => setClubId(e.target.value)}>
-          <option value="">Choisir un club</option>
+      <FilterBar
+        search={search}
+        setSearch={setSearch}
+        order={order}
+        setOrder={setOrder}
+        placeholder="Rechercher un joueur..."
+      >
+        <select
+          value={selectedClub}
+          onChange={(e) => setSelectedClub(e.target.value)}
+        >
+          <option value="">Tous les clubs</option>
           {Array.isArray(clubs) &&
             clubs.map((c) => (
               <option key={c.id} value={c.id}>
@@ -66,69 +64,36 @@ function Player(){
             ))}
         </select>
 
-        <button type="submit" className="btn-add" style={{ width: "100%" }}>
-          {editId ? "Modifier" : "Ajouter"}
-        </button>
-      </form>
+        <select
+          value={selectedPosition}
+          onChange={(e) => setSelectedPosition(e.target.value)}
+        >
+          <option value="">Tous les postes</option>
+          <option value="Gardien">Gardien</option>
+          <option value="Défenseur">Défenseur</option>
+          <option value="Milieu">Milieu</option>
+          <option value="Attaquant">Attaquant</option>
+        </select>
+      </FilterBar>
 
       <div className="cards-grid">
-        {players.map((player) => {
+        {filteredPlayers.map((player) => {
           const club = Array.isArray(clubs)
             ? clubs.find((c) => String(c.id) === String(player.clubId))
             : null;
 
           return (
-            <div key={player.id} className="player-card">
-              <div className="player-badge">
-                <span className="player-number">#{player.number || "—"}</span>
-                <span className="player-pos">
-                  {player.position ? player.position.slice(0, 3) : "JOU"}
-                </span>
-              </div>
-
-              <img
-                src={player.photo || "/images/players/haaland.jpeg"}
-                alt={player.name}
-                className="player-avatar"
-              />
-
-              <h3 style={{ margin: "6px 0" }}>{player.name}</h3>
-              <p style={{ color: "#94a3b8", margin: "4px 0 10px", fontSize: "0.9rem" }}>
-                {player.position} • {player.age} ans
-              </p>
-
-              <span className="badge badge-green">
-                {club ? club.name : player.clubId}
-              </span>
-
-              <div className="card-actions">
-                <button
-                  className="btn-edit"
-                  style={{ border: "none", cursor: "pointer" }}
-                  onClick={() => {
-                    setEditId(player.id);
-                    setName(player.name);
-                    setPosition(player.position);
-                    setAge(player.age);
-                    setClubId(player.clubId);
-                  }}
-                >
-                  Modifier
-                </button>
-
-                <button
-                  className="btn-logout"
-                  style={{ flex: 1, cursor: "pointer" }}
-                  onClick={() => dispatch(deletePlayer(player.id))}
-                >
-                  Supprimer
-                </button>
-              </div>
-            </div>
+            <PlayerCard
+              key={player.id}
+              player={player}
+              clubName={club ? club.name : "Sans club"}
+              onDelete={(playerId) => dispatch(deletePlayer(playerId))}
+            />
           );
         })}
       </div>
     </div>
   );
 }
-export default Player
+
+export default Players;

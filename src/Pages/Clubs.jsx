@@ -1,60 +1,66 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { addClub, updateClub, deleteClub } from "../Redux/Actions/clubActions";
-import { fetchLeagues } from "../Redux/Actions/leagueActions";
+import { Link } from "react-router-dom";
+import { deleteClub } from "../Redux/Actions/clubActions";
+import FilterBar from "../Component/FilterBar";
+
 function Clubs() {
-  const [name, setName] = useState("");
-  const [country, setCountry] = useState("");
-  const [leagueId, setLeagueId] = useState("");
-  const [editId, setEditId] = useState(null);
-  const dispatch = useDispatch();
   const clubs = useSelector((state) => state.clubs);
   const leagues = useSelector((state) => state.leagues);
-  useEffect(() => {
-    if (leagues.length === 0) {
-      dispatch(fetchLeagues());
-    }
-  }, [dispatch, leagues.length]);
+  const players = useSelector((state) => state.players);
+  const dispatch = useDispatch();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (editId) {
-      dispatch(updateClub({ id: editId, name, country, leagueId }));
-      setEditId(null);
-    } else {
-      dispatch(addClub({ id: Date.now(), name, country, leagueId }));
-    }
-    setName("");
-    setCountry("");
-    setLeagueId("");
+  const [search, setSearch] = useState("");
+  const [order, setOrder] = useState("asc");
+  const [selectedLeague, setSelectedLeague] = useState("");
+  const [minPlayers, setMinPlayers] = useState("");
+
+  const getPlayersCount = (clubId) => {
+    if (!Array.isArray(players)) return 0;
+    return players.filter((p) => String(p.clubId) === String(clubId)).length;
   };
+
+  const filteredClubs = Array.isArray(clubs)
+    ? clubs
+        .filter((c) => {
+          const byName =
+            c.name.toLowerCase().includes(search.toLowerCase()) ||
+            (c.city && c.city.toLowerCase().includes(search.toLowerCase()));
+          const byLeague = selectedLeague
+            ? String(c.leagueId) === String(selectedLeague)
+            : true;
+          const byPlayers =
+            minPlayers !== "" ? getPlayersCount(c.id) >= Number(minPlayers) : true;
+          return byName && byLeague && byPlayers;
+        })
+        .sort((a, b) =>
+          order === "asc"
+            ? a.name.localeCompare(b.name)
+            : b.name.localeCompare(a.name)
+        )
+    : [];
+
   return (
     <div>
       <div className="page-header">
-        <h2>Liste des Clubs ({clubs.length})</h2>
+        <h2>Liste des Clubs ({filteredClubs.length})</h2>
+        <Link to="/clubs/new" className="btn-add">
+          + Ajouter
+        </Link>
       </div>
 
-      <form onSubmit={handleSubmit} className="form-card">
-        <h3 style={{ marginTop: 0, marginBottom: "16px" }}>
-          {editId ? "Modifier un Club" : "Ajouter un Club"}
-        </h3>
-
-        <input
-          type="text"
-          placeholder="Nom du Club"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-
-        <input
-          type="text"
-          placeholder="Pays"
-          value={country}
-          onChange={(e) => setCountry(e.target.value)}
-        />
-
-        <select value={leagueId} onChange={(e) => setLeagueId(e.target.value)}>
-          <option value="">Choisir un championnat</option>
+      <FilterBar
+        search={search}
+        setSearch={setSearch}
+        order={order}
+        setOrder={setOrder}
+        placeholder="Rechercher un club ou une ville..."
+      >
+        <select
+          value={selectedLeague}
+          onChange={(e) => setSelectedLeague(e.target.value)}
+        >
+          <option value="">Tous les championnats</option>
           {Array.isArray(leagues) &&
             leagues.map((l) => (
               <option key={l.id} value={l.id}>
@@ -63,65 +69,48 @@ function Clubs() {
             ))}
         </select>
 
-        <button type="submit" className="btn-add" style={{ width: "100%" }}>
-          {editId ? "Modifier" : "Ajouter"}
-        </button>
-      </form>
+        <input
+          type="number"
+          min="0"
+          placeholder="Min joueurs..."
+          value={minPlayers}
+          onChange={(e) => setMinPlayers(e.target.value)}
+        />
+      </FilterBar>
 
       <div className="cards-grid">
-        {clubs.map((club) => {
+        {filteredClubs.map((club) => {
           const league = Array.isArray(leagues)
             ? leagues.find((l) => String(l.id) === String(club.leagueId))
             : null;
+          const playersCount = getPlayersCount(club.id);
 
           return (
-            <div
-              key={club.id}
-              className="club-card"
-              style={{ "--club-color": club.color }}
-            >
+            <div key={club.id} className="league-card">
               {club.logo && (
-                <div
-                  className="club-card-bg"
-                  style={{ backgroundImage: `url(${club.logo})` }}
+                <img
+                  src={club.logo}
+                  alt={club.name}
+                  style={{ width: "60px", height: "60px", objectFit: "contain" }}
                 />
               )}
-
-              <div className="club-header">
-                <img
-                  src={club.logo || "/images/clubs/city.svg"}
-                  alt={club.name}
-                  className="club-logo-small"
-                />
-                <div>
-                  <h3 style={{ margin: 0 }}>{club.name}</h3>
-                  <small style={{ color: "#94a3b8" }}>{club.country}</small>
-                </div>
-              </div>
-
-              <p style={{ position: "relative", zIndex: 2, margin: "8px 0" }}>
-                <span className="badge badge-green">
-                  {league ? league.name : club.leagueId}
-                </span>
-              </p>
+              <h3>{club.name}</h3>
+              <p>Ville : {club.city}</p>
+              <p>Championnat : {league ? league.name : club.leagueId}</p>
+              <p>Joueurs : {playersCount}</p>
 
               <div className="card-actions">
-                <button
-                  className="btn-edit"
-                  style={{ border: "none", cursor: "pointer" }}
-                  onClick={() => {
-                    setEditId(club.id);
-                    setName(club.name);
-                    setCountry(club.country);
-                    setLeagueId(club.leagueId);
-                  }}
-                >
+                <Link to={`/clubs/${club.id}`} className="btn-detail">
+                  Détails
+                </Link>
+
+                <Link to={`/clubs/edit/${club.id}`} className="btn-edit">
                   Modifier
-                </button>
+                </Link>
 
                 <button
                   className="btn-logout"
-                  style={{ flex: 1, cursor: "pointer" }}
+                  style={{ cursor: "pointer" }}
                   onClick={() => dispatch(deleteClub(club.id))}
                 >
                   Supprimer
@@ -134,4 +123,5 @@ function Clubs() {
     </div>
   );
 }
-export default Clubs
+
+export default Clubs;
