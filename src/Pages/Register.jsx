@@ -1,57 +1,69 @@
-import { useState } from "react"
-import { useDispatch } from "react-redux"
-import { useNavigate,Link } from "react-router-dom"
-import { registerUser } from "../Redux/Actions/authActions"
+import { useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate, Link } from "react-router-dom";
+import { registerUser } from "../Redux/Actions/authActions";
 
-function Register(){
-    const [nom,setNom]=useState("")
-    const [email,setEmail]=useState("")
-    const [password,setPassword]=useState("")
-    const dispatch=useDispatch()
-    const navigate=useNavigate()
-    const handleSubmit=(e)=>{
-        e.preventDefault();
-        dispatch(registerUser({id:Date.now(),nom,email,password}))
-        navigate("/login")
+function Register() {
+  const [form, setForm] = useState({
+    nom: "",
+    prenom: "",
+    username: "",
+    email: "",
+    password: "",
+    confirm: "",
+  });
+  const [error, setError] = useState("");
+  const users = useSelector((state) => state.auth.users);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const { confirm, ...user } = form;
+    if (user.password !== confirm) {
+      setError("Les mots de passe ne correspondent pas");
+    } else if (users.some((u) => u.username === user.username)) {
+      setError("Ce nom utilisateur existe déjà");
+    } else {
+      dispatch(registerUser({ id: Date.now(), ...user }));
+      navigate("/login");
     }
-    return (
-    <form onSubmit={handleSubmit} className="form-card" style={{ marginTop: "60px" }}>
-      <h2 style={{ textAlign: "center", marginTop: 0, marginBottom: "20px" }}>
-        ⚽ Créer un compte
-      </h2>
+  };
+  const fields = [
+    { name: "nom", type: "text", label: "Nom" },
+    { name: "prenom", type: "text", label: "Prénom" },
+    { name: "username", type: "text", label: "Nom utilisateur" },
+    { name: "email", type: "email", label: "Email" },
+    { name: "password", type: "password", label: "Mot de passe" },
+    { name: "confirm", type: "password", label: "Confirmation mot de passe" },
+  ];
+  return (
+    <form onSubmit={handleSubmit} className="form-card">
+      <h2>⚽ Créer un compte</h2>
 
-      <input
-        type="text"
-        placeholder="Nom"
-        value={nom}
-        onChange={(e) => setNom(e.target.value)}
-      />
+      {error && <p className="form-error">{error}</p>}
 
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
+      {fields.map((field) => (
+        <input
+          key={field.name}
+          name={field.name}
+          type={field.type}
+          placeholder={field.label}
+          value={form[field.name]}
+          onChange={handleChange}
+          required
+        />
+      ))}
 
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-
-      <button type="submit" className="btn-add" style={{ width: "100%" }}>
+      <button type="submit" className="btn-add">
         S'inscrire
       </button>
 
-      <p style={{ textAlign: "center", marginTop: "16px", marginBottom: 0, color: "#94a3b8", fontSize: "0.9rem" }}>
-        Déjà un compte ?{" "}
-        <Link to="/login" style={{ color: "#00e676", fontWeight: "600", textDecoration: "none" }}>
-          Se connecter
-        </Link>
-      </p>
+      <Link to="/login" className="form-link">
+        Déjà un compte ? Se connecter
+      </Link>
     </form>
   );
 }
-export default Register
+export default Register;

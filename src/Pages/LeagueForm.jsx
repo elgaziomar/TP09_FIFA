@@ -12,6 +12,7 @@ function LeagueForm() {
   const [name, setName] = useState("");
   const [country, setCountry] = useState("");
   const [season, setSeason] = useState("");
+  const [year, setYear] = useState(2026);
 
   const getSeasonLabel = (s) => {
     if (typeof s === "object" && s !== null) {
@@ -30,12 +31,13 @@ function LeagueForm() {
       setName(existingLeague.name || "");
       setCountry(existingLeague.country || "");
       setSeason(getSeasonLabel(existingLeague.season));
+      setYear(existingLeague.year || 2026);
     }
   }, [existingLeague]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const leagueData = { name, country, season };
+    const leagueData = { name, country, season, year: Number(year) };
 
     if (existingLeague) {
       dispatch(updateLeague({ ...existingLeague, ...leagueData }));
@@ -49,7 +51,11 @@ function LeagueForm() {
   return (
     <div>
       <div className="page-header">
-        <h2>{existingLeague ? "Modifier un Championnat" : "Ajouter un Championnat"}</h2>
+        <h2>
+          {existingLeague
+            ? "Modifier un Championnat"
+            : "Ajouter un Championnat"}
+        </h2>
         <Link to="/leagues" className="btn-detail">
           Retour
         </Link>
@@ -77,6 +83,14 @@ function LeagueForm() {
           placeholder="Saison (ex: 2025/2026)"
           value={season}
           onChange={(e) => setSeason(e.target.value)}
+          required
+        />
+
+        <input
+          type="number"
+          placeholder="Année"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
           required
         />
 

@@ -1,49 +1,61 @@
-import { useState } from "react"
-import { useDispatch } from "react-redux"
-import { useNavigate,Link } from "react-router-dom"
-import { loginUser } from "../Redux/Actions/authActions"
+import { useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate, Link } from "react-router-dom";
+import { loginUser } from "../Redux/Actions/authActions";
 
-function Login(){
-    const [email,setEmail]=useState("")
-    const [password,setPassword]=useState("")
-    const dispatch=useDispatch()
-    const navigate=useNavigate()
-    const handleSubmit=(e)=>{
-        e.preventDefault();
-        dispatch(loginUser({email,password}))
-        navigate("/")
+function Login() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const users = useSelector((state) => state.auth.users);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const user = users.find(
+      (u) => u.username === username && u.password === password,
+    );
+    if (user) {
+      dispatch(loginUser(user));
+      navigate("/");
+    } else {
+      setError("login ou mot de passe n'est pas valide");
     }
-    return (
-    <form onSubmit={handleSubmit} className="form-card" style={{ marginTop: "60px" }}>
-      <h2 style={{ textAlign: "center", marginTop: 0, marginBottom: "20px" }}>
-        ⚽ Connexion
-      </h2>
+  };
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="form-card"
+      style={{ marginTop: "60px" }}
+    >
+      <h2>⚽ Connexion</h2>
+
+      {error && <p className="form-error">{error}</p>}
 
       <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        type="text"
+        placeholder="Nom utilisateur"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+        required
       />
 
       <input
         type="password"
-        placeholder="Password"
+        placeholder="Mot de passe"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
+        required
       />
 
-      <button type="submit" className="btn-add" style={{ width: "100%" }}>
+      <button type="submit" className="btn-add">
         Se connecter
       </button>
 
-      <p style={{ textAlign: "center", marginTop: "16px", marginBottom: 0, color: "#94a3b8", fontSize: "0.9rem" }}>
-        Pas encore de compte ?{" "}
-        <Link to="/register" style={{ color: "#00e676", fontWeight: "600", textDecoration: "none" }}>
-          Créer un compte
-        </Link>
-      </p>
+      <Link to="/register" className="form-link">
+        Si vous n'êtes pas inscrit, inscrivez-vous maintenant !!!
+      </Link>
     </form>
   );
 }
-export default Login
+export default Login;

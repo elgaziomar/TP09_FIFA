@@ -1,30 +1,66 @@
 import { Link } from "react-router-dom";
 
-function MatchCard({ match, clubs = [], leagues = [], onDelete, showActions = false }) {
+function MatchCard({
+  match,
+  clubs = [],
+  leagues = [],
+  onDelete,
+  showActions = false,
+}) {
   const homeClub = clubs.find((c) => String(c.id) === String(match.homeClubId));
   const awayClub = clubs.find((c) => String(c.id) === String(match.awayClubId));
   const league = leagues.find((l) => String(l.id) === String(match.leagueId));
 
   return (
-    <div className="league-card">
-      <h4>
-        {homeClub ? homeClub.name : match.homeClubId} vs{" "}
-        {awayClub ? awayClub.name : match.awayClubId}
-      </h4>
+    <div className="match-card">
+      <span
+        className={
+          match.status === "Terminé" ? "badge badge-green" : "badge badge-gold"
+        }
+      >
+        {match.status}
+      </span>
+      <div className="match-teams">
+        <div className="match-team">
+          {homeClub && homeClub.logo && (
+            <img
+              src={homeClub.logo}
+              alt={homeClub.name}
+              className="club-logo-small"
+            />
+          )}
+          <span>{homeClub ? homeClub.name : match.homeClubId}</span>
+        </div>
+        <div className="match-score">
+          {match.status === "Terminé"
+            ? `${match.homeScore} - ${match.awayScore}`
+            : "VS"}
+        </div>
+        <div className="match-team">
+          {awayClub && awayClub.logo && (
+            <img
+              src={awayClub.logo}
+              alt={awayClub.name}
+              className="club-logo-small"
+            />
+          )}
+          <span>{awayClub ? awayClub.name : match.awayClubId}</span>
+        </div>
+      </div>
       {league && <p>Championnat : {league.name}</p>}
       <p>Date : {match.date}</p>
-      <p>Statut : {match.status}</p>
-      {match.status === "Terminé" && (
-        <p>
-          Score : {match.homeScore} - {match.awayScore}
-        </p>
-      )}
-      <div>
-        <Link to={`/matchs/${match.id}`}>Détails</Link>
+      <div className="card-actions">
+        <Link to={`/matchs/${match.id}`} className="btn-detail">
+          Détails
+        </Link>
         {showActions && (
           <>
-            <Link to={`/matchs/${match.id}/edit`}>Modifier</Link>
-            <button onClick={() => onDelete(match.id)}>Supprimer</button>
+            <Link to={`/matchs/${match.id}/edit`} className="btn-edit">
+              Modifier
+            </Link>
+            <button className="btn-logout" onClick={() => onDelete(match.id)}>
+              Supprimer
+            </button>
           </>
         )}
       </div>

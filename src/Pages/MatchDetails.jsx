@@ -10,6 +10,7 @@ function MatchDetails() {
   const matchs = useSelector((state) => state.matchs);
   const clubs = useSelector((state) => state.clubs);
   const leagues = useSelector((state) => state.leagues);
+  const players = useSelector((state) => state.players);
 
   const match = Array.isArray(matchs)
     ? matchs.find((m) => String(m.id) === String(id))
@@ -49,13 +50,37 @@ function MatchDetails() {
     match.awayScore !== null &&
     match.awayScore !== "";
 
+  const finished = match.status === "Terminé";
+
+  let winner = "Pas encore joué";
+  if (finished) {
+    if (match.homeScore > match.awayScore)
+      winner = homeClub?.name || "Club inconnu";
+    else if (match.awayScore > match.homeScore)
+      winner = awayClub?.name || "Club inconnu";
+    else winner = "Match nul";
+  }
+
+  const getScorers = (scorers) => {
+    if (!finished || !scorers || scorers.length === 0) return "0";
+    return scorers
+      .map(
+        (s) =>
+          players.find((p) => String(p.id) === String(s))?.name || "Inconnu",
+      )
+      .join(", ");
+  };
+
   return (
     <div>
       <div className="page-header">
-        <h2 style={{ margin: 0 }}>Détails du Match</h2>
+        <h2>Détails du Match</h2>
         <div className="card-actions">
           <Link to="/matchs" className="btn-detail">
             Retour
+          </Link>
+          <Link to={`/matchs/${match.id}/edit`} className="btn-edit">
+            Modifier
           </Link>
           <button
             className="btn-logout"
@@ -67,7 +92,7 @@ function MatchDetails() {
         </div>
       </div>
 
-      <div className="stat-card" style={{ marginTop: "20px", textAlign: "center" }}>
+      <div className="detail-card">
         <div
           style={{
             display: "flex",
@@ -83,7 +108,7 @@ function MatchDetails() {
               <img
                 src={homeClub.logo}
                 alt={homeClub.name}
-                style={{ width: "70px", height: "70px", objectFit: "contain" }}
+                className="club-logo-small detail-logo"
               />
             )}
             <h3>
@@ -98,11 +123,18 @@ function MatchDetails() {
                 match.homeClubId
               )}
             </h3>
-            <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>Domicile</span>
+            <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>
+              Domicile
+            </span>
           </div>
 
-          <div className="match-score" style={{ fontSize: "1.8rem", fontWeight: "800" }}>
-            {hasScore ? `${match.homeScore} - ${match.awayScore}` : "VS"}
+          <div
+            className="match-score"
+            style={{ fontSize: "1.8rem", fontWeight: "800" }}
+          >
+            {finished && hasScore
+              ? `${match.homeScore} - ${match.awayScore}`
+              : "0 - 0"}
           </div>
 
           <div style={{ textAlign: "center" }}>
@@ -110,7 +142,7 @@ function MatchDetails() {
               <img
                 src={awayClub.logo}
                 alt={awayClub.name}
-                style={{ width: "70px", height: "70px", objectFit: "contain" }}
+                className="club-logo-small detail-logo"
               />
             )}
             <h3>
@@ -125,11 +157,18 @@ function MatchDetails() {
                 match.awayClubId
               )}
             </h3>
-            <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>Extérieur</span>
+            <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>
+              Extérieur
+            </span>
           </div>
         </div>
 
-        <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "16px" }}>
+        <div
+          style={{
+            borderTop: "1px solid rgba(255,255,255,0.1)",
+            paddingTop: "16px",
+          }}
+        >
           <p>
             <strong>Championnat :</strong>{" "}
             {league ? (
@@ -141,13 +180,30 @@ function MatchDetails() {
             )}
           </p>
           <p>
-            <strong>Date :</strong> {match.date}
+            <strong>Gagnant :</strong> {winner}
+          </p>
+          <p>
+            <strong>Pays :</strong> {league ? league.country : "-"}
+          </p>
+          <p>
+            <strong>Date :</strong> {match.date} {match.time}
+          </p>
+          <p>
+            <strong>Durée :</strong> {finished ? match.duration : 0} min
+          </p>
+          <p>
+            <strong>Buteurs domicile :</strong> {getScorers(match.homeScorers)}
+          </p>
+          <p>
+            <strong>Buteurs extérieur :</strong> {getScorers(match.awayScorers)}
           </p>
           <p>
             <strong>Statut :</strong>{" "}
             <span
               className={
-                match.status === "Terminé" ? "badge badge-green" : "badge badge-gold"
+                match.status === "Terminé"
+                  ? "badge badge-green"
+                  : "badge badge-gold"
               }
             >
               {match.status}

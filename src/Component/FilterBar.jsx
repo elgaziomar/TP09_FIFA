@@ -1,6 +1,13 @@
-function FilterBar({ search, setSearch, order, setOrder, placeholder, children }) {
+function FilterBar({
+  search,
+  setSearch,
+  order,
+  setOrder,
+  placeholder,
+  children,
+}) {
   return (
-    <div>
+    <div className="toolbar">
       <input
         type="text"
         placeholder={placeholder}

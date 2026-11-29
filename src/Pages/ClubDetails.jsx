@@ -42,9 +42,17 @@ function ClubDetails() {
     ? matchs.filter(
         (m) =>
           String(m.homeClubId) === String(club.id) ||
-          String(m.awayClubId) === String(club.id)
+          String(m.awayClubId) === String(club.id),
       )
     : [];
+
+  const playedMatchs = clubMatchs.filter((m) => m.status === "Terminé");
+
+  const wonMatchs = playedMatchs.filter((m) =>
+    String(m.homeClubId) === String(club.id)
+      ? m.homeScore > m.awayScore
+      : m.awayScore > m.homeScore,
+  );
 
   const handleDelete = () => {
     dispatch(deleteClub(club.id));
@@ -54,18 +62,20 @@ function ClubDetails() {
   return (
     <div>
       <div className="page-header">
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <div className="page-header">
           {club.logo && (
             <img
               src={club.logo}
               alt={club.name}
-              style={{ width: "70px", height: "70px", objectFit: "contain" }}
+              className="club-logo-small detail-logo"
             />
           )}
           <div>
-            <h2 style={{ margin: 0 }}>{club.name}</h2>
-            <p style={{ margin: "4px 0", color: "#94a3b8" }}>
-              Ville : {club.city} • Championnat :{" "}
+            <h2>
+              {club.name} ({club.abbreviation})
+            </h2>
+            <p>
+              Pays : {club.country} • Ville : {club.city} • Championnat :{" "}
               {league ? league.name : club.leagueId}
             </p>
           </div>
@@ -74,6 +84,9 @@ function ClubDetails() {
         <div className="card-actions">
           <Link to="/clubs" className="btn-detail">
             Retour
+          </Link>
+          <Link to={`/clubs/${club.id}/edit`} className="btn-edit">
+            Modifier
           </Link>
           <button
             className="btn-logout"
@@ -91,19 +104,16 @@ function ClubDetails() {
           value={`${clubPlayers.length} joueurs`}
           linkTo="/players"
         />
-        <StatCard
-          title="Matchs du club"
-          value={`${clubMatchs.length} matchs`}
-          linkTo="/matchs"
-        />
+        <StatCard title="Matchs joués" value={playedMatchs.length} />
+        <StatCard title="Matchs gagnés" value={wonMatchs.length} />
       </div>
 
       <div style={{ marginTop: "24px" }}>
-        <h3>
+        <h3 className="section-title">
           Joueurs de {club.name} ({clubPlayers.length})
         </h3>
         {clubPlayers.length === 0 ? (
-          <p style={{ color: "#94a3b8" }}>Aucun joueur dans ce club.</p>
+          <p className="empty">Aucun joueur dans ce club.</p>
         ) : (
           <div className="cards-grid">
             {clubPlayers.map((player) => (
@@ -111,6 +121,7 @@ function ClubDetails() {
                 key={player.id}
                 player={player}
                 clubName={club.name}
+                showActions={false}
               />
             ))}
           </div>
@@ -118,13 +129,13 @@ function ClubDetails() {
       </div>
 
       <div style={{ marginTop: "24px" }}>
-        <h3>
+        <h3 className="section-title">
           Matchs de {club.name} ({clubMatchs.length})
         </h3>
         {clubMatchs.length === 0 ? (
-          <p style={{ color: "#94a3b8" }}>Aucun match pour ce club.</p>
+          <p className="empty">Aucun match pour ce club.</p>
         ) : (
-          <div>
+          <div className="matches-grid">
             {clubMatchs.map((match) => (
               <MatchCard
                 key={match.id}

@@ -52,13 +52,13 @@ function LeagueDetails() {
     <div>
       <div className="page-header">
         <div>
-          <h2 style={{ margin: 0 }}>{league.name}</h2>
-          <p style={{ margin: "4px 0", color: "#94a3b8" }}>
+          <h2>{league.name}</h2>
+          <p>
             Pays :{" "}
             {typeof league.country === "object" && league.country !== null
               ? league.country.name
               : league.country}{" "}
-            • Saison : {getSeasonLabel(league.season)}
+            • Saison : {getSeasonLabel(league.season)} • Année : {league.year}
           </p>
         </div>
 
@@ -90,23 +90,35 @@ function LeagueDetails() {
       </div>
 
       <div style={{ marginTop: "24px" }}>
-        <h3>
+        <h3 className="section-title">
           Clubs de {league.name} ({leagueClubs.length})
         </h3>
         {leagueClubs.length === 0 ? (
-          <p style={{ color: "#94a3b8" }}>Aucun club dans ce championnat.</p>
+          <p className="empty">Aucun club dans ce championnat.</p>
         ) : (
           <div className="cards-grid">
             {leagueClubs.map((club) => (
-              <div key={club.id} className="league-card">
+              <div
+                key={club.id}
+                className="club-card"
+                style={{ "--club-color": club.color }}
+              >
                 {club.logo && (
-                  <img
-                    src={club.logo}
-                    alt={club.name}
-                    style={{ width: "60px", height: "60px", objectFit: "contain" }}
+                  <div
+                    className="club-card-bg"
+                    style={{ backgroundImage: `url(${club.logo})` }}
                   />
                 )}
-                <h3>{club.name}</h3>
+                <div className="club-header">
+                  {club.logo && (
+                    <img
+                      src={club.logo}
+                      alt={club.name}
+                      className="club-logo-small"
+                    />
+                  )}
+                  <h3>{club.name}</h3>
+                </div>
                 <p>Ville : {club.city}</p>
                 <div className="card-actions">
                   <Link to={`/clubs/${club.id}`} className="btn-detail">
@@ -120,13 +132,13 @@ function LeagueDetails() {
       </div>
 
       <div style={{ marginTop: "24px" }}>
-        <h3>
+        <h3 className="section-title">
           Matchs de {league.name} ({leagueMatchs.length})
         </h3>
         {leagueMatchs.length === 0 ? (
-          <p style={{ color: "#94a3b8" }}>Aucun match dans ce championnat.</p>
+          <p className="empty">Aucun match dans ce championnat.</p>
         ) : (
-          <div>
+          <div className="matches-grid">
             {leagueMatchs.map((match) => (
               <MatchCard
                 key={match.id}

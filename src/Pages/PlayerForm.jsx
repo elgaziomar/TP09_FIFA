@@ -17,6 +17,7 @@ function PlayerForm() {
   const [number, setNumber] = useState("");
   const [clubId, setClubId] = useState("");
   const [photo, setPhoto] = useState("");
+  const [country, setCountry] = useState("");
 
   const existingPlayer =
     id && Array.isArray(players)
@@ -31,6 +32,7 @@ function PlayerForm() {
       setNumber(existingPlayer.number || "");
       setClubId(existingPlayer.clubId || "");
       setPhoto(existingPlayer.photo || "");
+      setCountry(existingPlayer.country || "");
     }
   }, [existingPlayer]);
 
@@ -43,6 +45,7 @@ function PlayerForm() {
       number: Number(number),
       clubId,
       photo,
+      country,
     };
 
     if (existingPlayer) {
@@ -69,6 +72,14 @@ function PlayerForm() {
           placeholder="Nom du joueur"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          required
+        />
+
+        <input
+          type="text"
+          placeholder="Pays d'origine"
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
           required
         />
 

@@ -1,61 +1,83 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { deleteMatch } from "../Redux/Actions/matchActions";
+import { deletePlayer } from "../Redux/Actions/playerActions";
+import MatchCard from "../Component/MatchCard";
+import PlayerAvatar from "../Component/PlayerAvatar";
 
-function MatchDetails() {
+function PlayerDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const matchs = useSelector((state) => state.matchs);
+  const players = useSelector((state) => state.players);
   const clubs = useSelector((state) => state.clubs);
   const leagues = useSelector((state) => state.leagues);
+  const matchs = useSelector((state) => state.matchs);
 
-  const match = Array.isArray(matchs)
-    ? matchs.find((m) => String(m.id) === String(id))
+  const player = Array.isArray(players)
+    ? players.find((p) => String(p.id) === String(id))
     : null;
 
-  if (!match) {
+  if (!player) {
     return (
       <div>
-        <h2>Match introuvable</h2>
-        <Link to="/matchs" className="btn-detail">
-          Retour aux matchs
+        <h2>Joueur introuvable</h2>
+        <Link to="/players" className="btn-detail">
+          Retour aux joueurs
         </Link>
       </div>
     );
   }
 
-  const homeClub = Array.isArray(clubs)
-    ? clubs.find((c) => String(c.id) === String(match.homeClubId))
+  const club = Array.isArray(clubs)
+    ? clubs.find((c) => String(c.id) === String(player.clubId))
     : null;
 
-  const awayClub = Array.isArray(clubs)
-    ? clubs.find((c) => String(c.id) === String(match.awayClubId))
-    : null;
+  const league =
+    club && Array.isArray(leagues)
+      ? leagues.find((l) => String(l.id) === String(club.leagueId))
+      : null;
 
-  const league = Array.isArray(leagues)
-    ? leagues.find((l) => String(l.id) === String(match.leagueId))
-    : null;
+  const playerMatchs =
+    club && Array.isArray(matchs)
+      ? matchs.filter(
+          (m) =>
+            String(m.homeClubId) === String(club.id) ||
+            String(m.awayClubId) === String(club.id),
+        )
+      : [];
+
+  const goals = playerMatchs
+    .flatMap((m) => [...(m.homeScorers || []), ...(m.awayScorers || [])])
+    .filter((scorer) => String(scorer) === String(player.id)).length;
 
   const handleDelete = () => {
-    dispatch(deleteMatch(match.id));
-    navigate("/matchs");
+    dispatch(deletePlayer(player.id));
+    navigate("/players");
   };
-
-  const hasScore =
-    match.homeScore !== null &&
-    match.homeScore !== "" &&
-    match.awayScore !== null &&
-    match.awayScore !== "";
 
   return (
     <div>
       <div className="page-header">
-        <h2 style={{ margin: 0 }}>Détails du Match</h2>
+        <div className="page-header">
+          <PlayerAvatar player={player} />
+          <div>
+            <h2>
+              {player.name}{" "}
+              <span className="badge badge-green">#{player.number || "-"}</span>
+            </h2>
+            <p>
+              {player.position} • {player.age} ans
+            </p>
+          </div>
+        </div>
+
         <div className="card-actions">
-          <Link to="/matchs" className="btn-detail">
+          <Link to="/players" className="btn-detail">
             Retour
+          </Link>
+          <Link to={`/players/${player.id}/edit`} className="btn-edit">
+            Modifier
           </Link>
           <button
             className="btn-logout"
@@ -67,96 +89,68 @@ function MatchDetails() {
         </div>
       </div>
 
-      <div className="stat-card" style={{ marginTop: "20px", textAlign: "center" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-around",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "20px",
-            padding: "20px 0",
-          }}
-        >
-          <div style={{ textAlign: "center" }}>
-            {homeClub && homeClub.logo && (
-              <img
-                src={homeClub.logo}
-                alt={homeClub.name}
-                style={{ width: "70px", height: "70px", objectFit: "contain" }}
-              />
-            )}
-            <h3>
-              {homeClub ? (
-                <Link
-                  to={`/clubs/${homeClub.id}`}
-                  style={{ color: "inherit", textDecoration: "none" }}
-                >
-                  {homeClub.name}
-                </Link>
-              ) : (
-                match.homeClubId
-              )}
-            </h3>
-            <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>Domicile</span>
-          </div>
-
-          <div className="match-score" style={{ fontSize: "1.8rem", fontWeight: "800" }}>
-            {hasScore ? `${match.homeScore} - ${match.awayScore}` : "VS"}
-          </div>
-
-          <div style={{ textAlign: "center" }}>
-            {awayClub && awayClub.logo && (
-              <img
-                src={awayClub.logo}
-                alt={awayClub.name}
-                style={{ width: "70px", height: "70px", objectFit: "contain" }}
-              />
-            )}
-            <h3>
-              {awayClub ? (
-                <Link
-                  to={`/clubs/${awayClub.id}`}
-                  style={{ color: "inherit", textDecoration: "none" }}
-                >
-                  {awayClub.name}
-                </Link>
-              ) : (
-                match.awayClubId
-              )}
-            </h3>
-            <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>Extérieur</span>
-          </div>
-        </div>
-
-        <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "16px" }}>
-          <p>
-            <strong>Championnat :</strong>{" "}
-            {league ? (
-              <Link to={`/leagues/${league.id}`} className="btn-detail">
-                {league.name}
-              </Link>
-            ) : (
-              match.leagueId
-            )}
-          </p>
-          <p>
-            <strong>Date :</strong> {match.date}
-          </p>
-          <p>
-            <strong>Statut :</strong>{" "}
-            <span
-              className={
-                match.status === "Terminé" ? "badge badge-green" : "badge badge-gold"
-              }
-            >
-              {match.status}
-            </span>
-          </p>
-        </div>
+      <div className="detail-card">
+        <h3>Informations du joueur</h3>
+        <p>
+          <strong>Nom complet :</strong> {player.name}
+        </p>
+        <p>
+          <strong>Pays d'origine :</strong> {player.country}
+        </p>
+        <p>
+          <strong>Matchs joués :</strong>{" "}
+          {playerMatchs.filter((m) => m.status === "Terminé").length}
+        </p>
+        <p>
+          <strong>Buts :</strong> {goals}
+        </p>
+        <p>
+          <strong>Poste :</strong> {player.position}
+        </p>
+        <p>
+          <strong>Âge :</strong> {player.age} ans
+        </p>
+        <p>
+          <strong>Numéro de maillot :</strong> {player.number || "-"}
+        </p>
+        <p>
+          <strong>Club :</strong>{" "}
+          {club ? (
+            <Link to={`/clubs/${club.id}`} className="btn-detail">
+              {club.name}
+            </Link>
+          ) : (
+            "Sans club"
+          )}
+        </p>
+        <p>
+          <strong>Championnat :</strong> {league ? league.name : "-"}
+        </p>
       </div>
+
+      {club && (
+        <div>
+          <h3 className="section-title">
+            Matchs de {club.name} ({playerMatchs.length})
+          </h3>
+          {playerMatchs.length === 0 ? (
+            <p className="empty">Aucun match pour ce club.</p>
+          ) : (
+            <div className="matches-grid">
+              {playerMatchs.map((match) => (
+                <MatchCard
+                  key={match.id}
+                  match={match}
+                  clubs={clubs}
+                  leagues={leagues}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-export default MatchDetails;
+export default PlayerDetails;

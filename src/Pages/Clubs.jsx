@@ -30,21 +30,23 @@ function Clubs() {
             ? String(c.leagueId) === String(selectedLeague)
             : true;
           const byPlayers =
-            minPlayers !== "" ? getPlayersCount(c.id) >= Number(minPlayers) : true;
+            minPlayers !== ""
+              ? getPlayersCount(c.id) >= Number(minPlayers)
+              : true;
           return byName && byLeague && byPlayers;
         })
         .sort((a, b) =>
           order === "asc"
             ? a.name.localeCompare(b.name)
-            : b.name.localeCompare(a.name)
+            : b.name.localeCompare(a.name),
         )
     : [];
 
   return (
     <div>
       <div className="page-header">
-        <h2>Liste des Clubs ({filteredClubs.length})</h2>
-        <Link to="/clubs/new" className="btn-add">
+        <h2>Liste des Clubs ({clubs.length})</h2>
+        <Link to="/addclub" className="btn-add">
           + Ajouter
         </Link>
       </div>
@@ -86,15 +88,27 @@ function Clubs() {
           const playersCount = getPlayersCount(club.id);
 
           return (
-            <div key={club.id} className="league-card">
+            <div
+              key={club.id}
+              className="club-card"
+              style={{ "--club-color": club.color }}
+            >
               {club.logo && (
-                <img
-                  src={club.logo}
-                  alt={club.name}
-                  style={{ width: "60px", height: "60px", objectFit: "contain" }}
+                <div
+                  className="club-card-bg"
+                  style={{ backgroundImage: `url(${club.logo})` }}
                 />
               )}
-              <h3>{club.name}</h3>
+              <div className="club-header">
+                {club.logo && (
+                  <img
+                    src={club.logo}
+                    alt={club.name}
+                    className="club-logo-small"
+                  />
+                )}
+                <h3>{club.name}</h3>
+              </div>
               <p>Ville : {club.city}</p>
               <p>Championnat : {league ? league.name : club.leagueId}</p>
               <p>Joueurs : {playersCount}</p>
@@ -104,7 +118,7 @@ function Clubs() {
                   Détails
                 </Link>
 
-                <Link to={`/clubs/edit/${club.id}`} className="btn-edit">
+                <Link to={`/clubs/${club.id}/edit`} className="btn-edit">
                   Modifier
                 </Link>
 

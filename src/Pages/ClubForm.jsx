@@ -13,6 +13,8 @@ function ClubForm() {
 
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
+  const [country, setCountry] = useState("");
+  const [abbreviation, setAbbreviation] = useState("");
   const [leagueId, setLeagueId] = useState("");
   const [logo, setLogo] = useState("");
 
@@ -25,6 +27,8 @@ function ClubForm() {
     if (existingClub) {
       setName(existingClub.name || "");
       setCity(existingClub.city || "");
+      setCountry(existingClub.country || "");
+      setAbbreviation(existingClub.abbreviation || "");
       setLeagueId(existingClub.leagueId || "");
       setLogo(existingClub.logo || "");
     }
@@ -32,7 +36,7 @@ function ClubForm() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const clubData = { name, city, leagueId, logo };
+    const clubData = { name, abbreviation, country, city, leagueId, logo };
 
     if (existingClub) {
       dispatch(updateClub({ ...existingClub, ...clubData }));
@@ -66,6 +70,22 @@ function ClubForm() {
           placeholder="Ville"
           value={city}
           onChange={(e) => setCity(e.target.value)}
+          required
+        />
+
+        <input
+          type="text"
+          placeholder="Abréviation"
+          value={abbreviation}
+          onChange={(e) => setAbbreviation(e.target.value)}
+          required
+        />
+
+        <input
+          type="text"
+          placeholder="Pays"
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
           required
         />
 

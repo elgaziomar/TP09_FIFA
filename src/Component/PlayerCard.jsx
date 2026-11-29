@@ -1,23 +1,28 @@
 import { Link } from "react-router-dom";
+import PlayerAvatar from "./PlayerAvatar";
 
 function PlayerCard({ player, clubName, onDelete, showActions = true }) {
   return (
-    <div className="league-card">
-      <img
-        src={player.image || player.photo}
-        alt={player.name}
-        style={{ width: "80px", height: "80px", objectFit: "cover", borderRadius: "50%" }}
-      />
+    <div className="player-card">
+      <div className="player-badge">
+        <span className="player-number">#{player.number}</span>
+      </div>
+      <PlayerAvatar player={player} />
       <h3>{player.name}</h3>
-      <p>Numéro : {player.number}</p>
       {player.position && <p>Poste : {player.position}</p>}
       {clubName && <p>Club : {clubName}</p>}
-      <div>
-        <Link to={`/players/${player.id}`}>Détails</Link>
+      <div className="card-actions">
+        <Link to={`/players/${player.id}`} className="btn-detail">
+          Détails
+        </Link>
         {showActions && (
           <>
-            <Link to={`/players/${player.id}/edit`}>Modifier</Link>
-            <button onClick={() => onDelete(player.id)}>Supprimer</button>
+            <Link to={`/players/${player.id}/edit`} className="btn-edit">
+              Modifier
+            </Link>
+            <button className="btn-logout" onClick={() => onDelete(player.id)}>
+              Supprimer
+            </button>
           </>
         )}
       </div>

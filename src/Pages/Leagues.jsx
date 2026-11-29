@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
-import { fetchLeagues, deleteLeague } from "../Redux/Actions/leagueActions";
+import { deleteLeague } from "../Redux/Actions/leagueActions";
 import FilterBar from "../Component/FilterBar";
 
 function Leagues() {
@@ -10,12 +10,6 @@ function Leagues() {
 
   const [search, setSearch] = useState("");
   const [order, setOrder] = useState("asc");
-
-  useEffect(() => {
-    if (Array.isArray(leagues) && leagues.length === 0) {
-      dispatch(fetchLeagues());
-    }
-  }, [dispatch, leagues]);
 
   const getSeasonLabel = (s) => {
     if (typeof s === "object" && s !== null) {
@@ -29,20 +23,21 @@ function Leagues() {
         .filter(
           (l) =>
             (l.name && l.name.toLowerCase().includes(search.toLowerCase())) ||
-            (l.country && l.country.toLowerCase().includes(search.toLowerCase()))
+            (l.country &&
+              l.country.toLowerCase().includes(search.toLowerCase())),
         )
         .sort((a, b) =>
           order === "asc"
             ? a.name.localeCompare(b.name)
-            : b.name.localeCompare(a.name)
+            : b.name.localeCompare(a.name),
         )
     : [];
 
   return (
     <div>
       <div className="page-header">
-        <h2>Liste des Championnats ({filteredLeagues.length})</h2>
-        <Link to="/leagues/new" className="btn-add">
+        <h2>Liste des Championnats ({leagues.length})</h2>
+        <Link to="/addLeague" className="btn-add">
           + Ajouter
         </Link>
       </div>
@@ -67,7 +62,7 @@ function Leagues() {
                 Détails
               </Link>
 
-              <Link to={`/leagues/edit/${league.id}`} className="btn-edit">
+              <Link to={`/leagues/${league.id}/edit`} className="btn-edit">
                 Modifier
               </Link>
 

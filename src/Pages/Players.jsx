@@ -31,15 +31,15 @@ function Players() {
         .sort((a, b) =>
           order === "asc"
             ? a.name.localeCompare(b.name)
-            : b.name.localeCompare(a.name)
+            : b.name.localeCompare(a.name),
         )
     : [];
 
   return (
     <div>
       <div className="page-header">
-        <h2>Liste des Joueurs ({filteredPlayers.length})</h2>
-        <Link to="/players/new" className="btn-add">
+        <h2>Liste des Joueurs ({players.length})</h2>
+        <Link to="/addplayer" className="btn-add">
           + Ajouter
         </Link>
       </div>
