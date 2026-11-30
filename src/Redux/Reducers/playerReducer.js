@@ -68,7 +68,16 @@ const initialState = [
     age: 26,
     number: 10,
     photo: "/images/players/leao.png",
-  },
+  },{
+    id: 8,
+    name: "Faghloumy",
+    country: "Maroc",
+    position: "Attaquant",
+    clubId: 3,
+    age: 20,
+    number: 99,
+    photo: "/images/players/faghloumy.jpeg",
+  }
 ];
 function playerReducer(state = initialState, action) {
   switch (action.type) {
